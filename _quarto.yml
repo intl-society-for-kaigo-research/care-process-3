@@ -1,0 +1,69 @@
+project:
+  type: book
+  output-dir: ../docs
+
+book:
+  title: "介護過程 Level 3"
+  subtitle: "QOLから考える自立支援"
+  chapters:
+    - index.qmd
+    - chapters/01-assessment-level3.qmd
+    - chapters/02-plan-level3.qmd
+    - chapters/03-implementation-level3.qmd
+    - chapters/04-evaluation-level3.qmd
+    - chapters/05-older-level3.qmd
+    - chapters/06-disability-level3.qmd
+    - chapters/07-case-studies-level3.qmd
+    - chapters/08-supervision-level3.qmd
+    - chapters/09-disaster-level3.qmd
+  page-navigation: true
+  search: true
+  downloads: [pdf]
+  navbar:
+    right:
+      - text: "PDF版"
+        href: 介護過程-Level-3.pdf
+        target: _blank
+
+filters:
+  - filters/ruby.lua
+  - filters/fill-blank.lua
+
+format:
+  html:
+    theme:
+      - cosmo
+      - styles/custom.scss
+    toc: true
+    number-sections: true
+    lang: ja
+    include-in-header:
+      - text: |
+          <link rel="stylesheet" href="styles/fill-blank.css">
+          <link rel="stylesheet" href="../styles/ruby-toggle.css">
+          <script src="js/fill-blank.js" defer></script>
+          <script src="../js/ruby-toggle.js" defer></script>
+  pdf:
+    documentclass: bxjsbook
+    classoption:
+      - ja=standard
+      - lualatex
+      - twoside
+    pdf-engine: lualatex
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    number-sections: true
+    include-in-header:
+      - text: |
+          \usepackage{luatexja-ruby}
+          \usepackage{enumitem}
+          \setlist{itemsep=0.35em}
+          \geometry{
+            top=22mm,
+            bottom=22mm,
+            inner=28mm,
+            outer=26mm
+          }
+          \renewcommand{\familydefault}{\sfdefault}
+          \kanjifamily{\gtdefault}

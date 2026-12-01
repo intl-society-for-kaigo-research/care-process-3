@@ -138,6 +138,8 @@ FILL_BLANK_RE = re.compile(r"\[\[.*?\]\]")
 
 HEADING_RE = re.compile(r"^\s{0,3}#{1,6}(\s|$)")
 
+FENCED_DIV_RE = re.compile(r"^\s{0,3}:{3,}")
+
 EXISTING_RUBY_RE = re.compile(r"\[[^\]]+\]\{\.ruby[^}]*\}")
 
 
@@ -146,6 +148,10 @@ def protect_and_annotate_line(
 ) -> str:
     # 見出し行（# 〜 ######）はルビ処理対象外
     if HEADING_RE.match(line):
+        return line
+    
+    # fenced div（::: 〜）はルビ処理対象外
+    if FENCED_DIV_RE.match(line):
         return line
 
     protected: list[str] = []

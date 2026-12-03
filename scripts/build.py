@@ -151,12 +151,9 @@ def annotate_segment(text: str, tokenizer, overrides: dict[str, str]) -> str:
     return "".join(out)
 
 
-FILL_BLANK_RE = re.compile(r"\[\[.*?\]\]")
-
+FILL_BLANK_RE = re.compile(r"【.*?】")
 HEADING_RE = re.compile(r"^\s{0,3}#{1,6}(\s|$)")
-
 FENCED_DIV_RE = re.compile(r"^\s{0,3}:{3,}")
-
 EXISTING_RUBY_RE = re.compile(r"\[[^\]]+\]\{\.ruby[^}]*\}")
 
 
@@ -183,14 +180,18 @@ def protect_and_annotate_line(
     line = FILL_BLANK_RE.sub(hold, line)
     line = EXISTING_RUBY_RE.sub(hold, line)
 
-    # MarkdownリンクのURL・画像パスは処理しないため、リンク先を一時退避
+    # Markdownリンク・画像リンク全体を一時退避
     link_targets: list[str] = []
 
     def hold_target(match: re.Match) -> str:
         link_targets.append(match.group(0))
         return f"QZTARGET{len(link_targets) - 1}XZ"
 
-    line = re.sub(r"\]\([^)]+\)", lambda m: "]" + hold_target(m), line)
+    line = re.sub(
+        r"!\[[^\]]*\]\([^)]+\)|\[[^\]]+\]\([^)]+\)",
+        hold_target,
+        line
+    )
 
     # Sudachi で自動ルビ付与
     line = annotate_segment(line, tokenizer, overrides)
@@ -258,6 +259,36 @@ def copy_project_files():
         shutil.copy2(path, dest)
 
 
+def fix_html_asset_paths():
+    """HTMLの階層に応じてCSS・JSへの相対パスを調整する。"""
+
+    site_dir = ROOT / "docs"
+
+    if not site_dir.exists():
+        return
+
+    asset_paths = [
+        'href="styles/fill-blank.css"',
+        'href="styles/ruby-toggle.css"',
+        'src="js/fill-blank.js"',
+        'src="js/ruby-toggle.js"',
+    ]
+
+    for html_file in site_dir.rglob("*.html"):
+        # HTMLファイルからdocsルートまでの階層を計算
+        depth = len(html_file.parent.relative_to(site_dir).parts)
+        prefix = "../" * depth
+
+        text = html_file.read_text(encoding="utf-8")
+
+        for path in asset_paths:
+            attribute, value = path.split("=", 1)
+            value = value.strip('"')
+            new_path = f'{attribute}="{prefix}{value}"'
+            text = text.replace(path, new_path)
+
+        html_file.write_text(text, encoding="utf-8")
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("format", choices=["html", "pdf", "all"], nargs="?", default="html")
@@ -278,6 +309,10 @@ def main():
         cmd = ["quarto", "render", "--to", fmt]
         print("実行:", " ".join(cmd))
         subprocess.run(cmd, cwd=BUILD, check=True)
+
+        if fmt == "html":
+            fix_html_asset_paths()
+
 
 
 if __name__ == "__main__":

@@ -1,6 +1,11 @@
 project:
   type: book
   output-dir: ../docs
+  resources:
+    - styles/fill-blank.css
+    - styles/ruby-toggle.css
+    - js/fill-blank.js
+    - js/ruby-toggle.js
 
 book:
   title: "介護過程 Level 3"
@@ -40,9 +45,9 @@ format:
     include-in-header:
       - text: |
           <link rel="stylesheet" href="styles/fill-blank.css">
-          <link rel="stylesheet" href="../styles/ruby-toggle.css">
+          <link rel="stylesheet" href="styles/ruby-toggle.css">
           <script src="js/fill-blank.js" defer></script>
-          <script src="../js/ruby-toggle.js" defer></script>
+          <script src="js/ruby-toggle.js" defer></script>
   pdf:
     documentclass: bxjsbook
     classoption:

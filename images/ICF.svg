@@ -24,7 +24,7 @@
   <text x="72" y="154" class="label">生活機能</text>
 
   <rect x="45" y="166" width="210" height="72" class="box-sub"/>
-  <text x="150" y="195" class="title">【心身機能・構造】</text>
+  <text x="150" y="195" class="title">【心身機能・身体構造】</text>
   <text x="150" y="218" class="sub">(麻痺・認知機能等)</text>
 
   <rect x="285" y="166" width="210" height="72" class="box-sub"/>
